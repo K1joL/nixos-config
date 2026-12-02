@@ -17,15 +17,17 @@
   # Git — same identity as the old machine, SSH-signed commits.
   programs.git = {
     enable = true;
-    userName = "Shults Bogdan";
-    userEmail = "kzk19@mail.ru";
-    aliases = { co = "checkout"; };
+    settings = {
+      user = {
+        name = "Shults Bogdan";
+        email = "kzk19@mail.ru";
+      };
+      alias = { co = "checkout"; };
+      gpg.format = "ssh";
+    };
     signing = {
       key = "~/.ssh/git_k1jol.pub";
       signByDefault = true;
-    };
-    extraConfig = {
-      gpg.format = "ssh";
     };
   };
 
