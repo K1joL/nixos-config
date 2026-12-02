@@ -28,7 +28,6 @@
       exec-once = [
         "waybar"
         "nm-applet"
-        "mako"
       ];
 
       bind =
@@ -100,7 +99,7 @@
     '';
   };
 
-  programs.mako.enable = true;    # notifications
+  services.mako.enable = true;   # notifications (systemd user service)
   programs.fuzzel.enable = true;  # app launcher
   programs.kitty.enable = true;   # terminal
 }
