@@ -1,3 +1,7 @@
+---
+created: 2026-12-03T00:33
+updated: 2026-12-03T19:33
+---
 # nixos-config
 
 Shults Bogdan's NixOS configuration — one flake, two hosts:
@@ -30,38 +34,46 @@ or `sudo nixos-rebuild switch --rollback`.
 
 Free up old generations once in a while: `nix-collect-garbage -d`
 
-## Testing in a VM (virt-manager)
+## Testing in the VirtualBox VM
 
-1. Create a VM: UEFI firmware, ≥30 GB disk, 8 GB RAM, video = Virtio with
-   **3D acceleration checked** (Hyprland needs OpenGL). Install from the
-   NixOS GNOME ISO (any ISO works — you only need it to boot the installer).
-2. Boot the ISO, partition:
+Your VM already runs a minimal NixOS — wire it to this flake, no reinstall:
 
-   ```bash
-   sudo sgdisk -n 1:0:+512M -t 1:ef00 /dev/vda
-   sudo sgdisk -n 2:0:0 /dev/vda
-   sudo mkfs.fat -F 32 -n BOOT /dev/vda1
-   sudo mkfs.ext4 -L nixos /dev/vda2
-   sudo mount /dev/disk/by-label/nixos /mnt
-   sudo mkdir -p /mnt/boot
-   sudo mount /dev/disk/by-label/BOOT /mnt/boot
-   ```
-
-3. Get this repo onto the installer (push it to GitHub first, then):
+1. Get the repo into the VM. Easiest: SSH from the host. In VirtualBox VM
+   settings → Network → Advanced → **Port Forwarding**: host port `2222` →
+   guest port `22` (your VM config already runs openssh). Then on the host:
 
    ```bash
-   sudo nixos-install --flake github:K1joL/nixos-config#vm
+   scp -P 2222 -r ~/nixos-config youruser@localhost:~
    ```
 
-   (For a private repo, clone it with a token or copy the folder in via
-   virt-manager's folder sharing first, then `nixos-install --flake .#vm`.)
+2. On the VM, replace the placeholder hardware file with the real one:
 
-4. First login: user `k1jol`, password `changeme` — **run `passwd` right
-   away.**
+   ```bash
+   cp /etc/nixos/hardware-configuration.nix ~/nixos-config/hosts/vm/
+   ```
 
-If Hyprland is unstable in the VM (virtio 3D is hit-or-miss), the VM still
-validates packages, Docker and the build; Hyprland gets real testing on the
-laptop.
+3. Rebuild the running system onto the flake:
+
+   ```bash
+   sudo nixos-rebuild switch --flake ~/nixos-config#vm
+   ```
+
+   This creates user `k1jol` (password `changeme` — run `passwd` right
+   away) alongside the old `youruser`; ignore or delete the old one.
+
+4. Hyprland starts from a TTY: log in as `k1jol`, type `Hyprland`.
+
+VirtualBox notes:
+
+- Enable 3D acceleration (VM settings → Display → VMSVGA + 3D) — Hyprland
+  needs OpenGL. VirtualBox + Wayland is the flakiest test bench there is;
+  if Hyprland misbehaves in the VM, that's usually the VBox graphics stack,
+  not your config. virt-manager/KVM (Virtio video + 3D) is the better
+  compositor sandbox — if you switch, swap one line in `hosts/vm/default.nix`
+  (comment there shows what).
+- Timezone in the flake is `Europe/Moscow` (your real zone); the VM's
+  default config had the ISO-guessed `Europe/Amsterdam`. The flake wins on
+  rebuild; override in `hosts/vm/default.nix` if you want it different.
 
 ## Installing on the laptop
 

@@ -1,5 +1,5 @@
 {
-  description = "Shults Bogdan's NixOS configuration (Hyprland)";
+  description = "K1joL`s NixOS configuration";
 
   inputs = {
     # Unstable tracks the newest nixpkgs. Reproducibility comes from

@@ -1,11 +1,11 @@
-# VM hardware. Assumes the partitioning from README.md:
-#   EFI partition labeled BOOT, root ext4 labeled nixos.
-# If your VM differs, regenerate with `nixos-generate-config` and merge.
+# VirtualBox VM hardware. This is a PLACEHOLDER — replace it with the file
+# the VM itself generated at install: /etc/nixos/hardware-configuration.nix.
+# On the VM:
+#   cp /etc/nixos/hardware-configuration.nix ~/nixos-config/hosts/vm/
+# (The VM's own file knows its real disk, UUIDs and kernel modules.)
 { config, lib, pkgs, modulesPath, ... }:
 
 {
-  imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];
-
   fileSystems."/" = {
     device = "/dev/disk/by-label/nixos";
     fsType = "ext4";
@@ -19,10 +19,10 @@
   swapDevices = [ ];
 
   boot.initrd.availableKernelModules = [
-    "xhci_pci" "virtio_pci" "virtio_blk" "sr_mod" "ahci"
+    "ahci" "xhci_pci" "ehci_pci" "ata_piix" "usbhid" "sd_mod" "sr_mod"
   ];
   boot.initrd.kernelModules = [ ];
-  boot.kernelModules = [ "kvm-amd" ];
+  boot.kernelModules = [ ];
   boot.extraModulePackages = [ ];
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
